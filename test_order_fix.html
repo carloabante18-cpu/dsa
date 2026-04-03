@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Order Fix</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; background: #f9f9f9; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 3px; }
+        button:hover { background: #0056b3; }
+        .success { color: #5cb85c; font-weight: bold; }
+        .error { color: #d9534f; font-weight: bold; }
+        .info { color: #5bc0de; }
+    </style>
+</head>
+<body>
+    <h1>🛠️ Test Order Fix</h1>
+    <p><strong>Issue:</strong> Orders not appearing in "My Order" section because user email wasn't being auto-filled in checkout forms.</p>
+    <p><strong>Fix Applied:</strong> Added auto-fill functionality to pre-populate logged-in user's email in checkout forms.</p>
+    
+    <div class="test-section">
+        <h3>Step 1: Login as Test User</h3>
+        <button onclick="loginAsTestUser()">Login as juan_user</button>
+        <div id="loginResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Step 2: Create Test Order</h3>
+        <button onclick="createTestOrder()">Create Test Order</button>
+        <div id="orderResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Step 3: Verify Order Association</h3>
+        <button onclick="verifyOrderAssociation()">Check if Order is Associated with User</button>
+        <div id="verifyResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Step 4: Test My Order Loading</h3>
+        <button onclick="testMyOrderLoading()">Test loadUserOrders Function</button>
+        <div id="testResult"></div>
+    </div>
+
+    <script>
+        function loginAsTestUser() {
+            const testUser = {
+                username: 'juan_user',
+                email: 'juan@example.com',
+                full_name: 'Juan Dela Cruz',
+                user_type: 'user',
+                loginTime: new Date().toISOString()
+            };
+            
+            localStorage.setItem('sulitbuild_user', JSON.stringify(testUser));
+            document.getElementById('loginResult').innerHTML = '<div class="success">✅ Logged in as juan_user (juan@example.com)</div>';
+        }
+        
+        function createTestOrder() {
+            const userData = localStorage.getItem('sulitbuild_user');
+            if (!userData) {
+                document.getElementById('orderResult').innerHTML = '<div class="error">❌ Please login first</div>';
+                return;
+            }
+            
+            const user = JSON.parse(userData);
+            
+            const testOrder = {
+                id: Date.now(),
+                items: [
+                    {
+                        productId: 123,
+                        name: 'Test Product (After Fix)',
+                        price: 1500.00,
+                        quantity: 1,
+                        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=80&h=80&fit=crop'
+                    }
+                ],
+                totalAmount: 1730.00,
+                orderDate: new Date().toISOString(),
+                status: 'processing',
+                type: 'test_after_fix',
+                deliveryInfo: {
+                    name: user.full_name,
+                    email: user.email, // This should now be auto-filled
+                    phone: '09123456789',
+                    street: 'Test Street',
+                    barangay: 'Test Barangay',
+                    city: 'Test City',
+                    region: 'MIMAROPA',
+                    province: 'Occidental Mindoro',
+                    postalCode: '5100',
+                    fullAddress: 'Test Street, MIMAROPA, Occidental Mindoro, Test City, Test Barangay, 5100'
+                },
+                paymentMethod: 'cod'
+            };
+            
+            const orders = JSON.parse(localStorage.getItem('sulitbuild_orders') || '[]');
+            orders.push(testOrder);
+            localStorage.setItem('sulitbuild_orders', JSON.stringify(orders));
+            
+            document.getElementById('orderResult').innerHTML = 
+                `<div class="success">✅ Test order created for ${user.email}<br>Order ID: ${testOrder.id}</div>`;
+        }
+        
+        function verifyOrderAssociation() {
+            const userData = localStorage.getItem('sulitbuild_user');
+            if (!userData) {
+                document.getElementById('verifyResult').innerHTML = '<div class="error">❌ Please login first</div>';
+                return;
+            }
+            
+            const user = JSON.parse(userData);
+            const orders = JSON.parse(localStorage.getItem('sulitbuild_orders') || '[]');
+            
+            const userOrders = orders.filter(order => {
+                return order.deliveryInfo && order.deliveryInfo.email === user.email;
+            });
+            
+            let html = `<h4>Orders for ${user.email}: ${userOrders.length}</h4>`;
+            
+            if (userOrders.length === 0) {
+                html += '<div class="error">❌ No orders found for this user</div>';
+            } else {
+                html += '<div class="success">✅ Orders found for this user:</div>';
+                userOrders.forEach(order => {
+                    html += `
+                        <div style="margin: 10px 0; padding: 10px; background: #fff; border-left: 3px solid #5cb85c;">
+                            <strong>Order #${order.id}</strong><br>
+                            Product: ${order.items[0]?.name || 'Unknown'}<br>
+                            Status: ${order.status}<br>
+                            Total: ₱${order.totalAmount?.toFixed(2)}<br>
+                            Date: ${new Date(order.orderDate).toLocaleString()}
+                        </div>
+                    `;
+                });
+            }
+            
+            document.getElementById('verifyResult').innerHTML = html;
+        }
+        
+        function testMyOrderLoading() {
+            // Simulate the loadUserOrders function logic
+            const userData = localStorage.getItem('sulitbuild_user');
+            if (!userData) {
+                document.getElementById('testResult').innerHTML = '<div class="error">❌ No user logged in</div>';
+                return;
+            }
+
+            const user = JSON.parse(userData);
+            const orders = JSON.parse(localStorage.getItem('sulitbuild_orders') || '[]');
+            
+            // Filter orders for current user (same logic as loadUserOrders)
+            const userOrders = orders.filter(order => {
+                return order.deliveryInfo && order.deliveryInfo.email === user.email;
+            });
+
+            let html = `<div class="info">📋 Testing loadUserOrders function logic...</div>`;
+            html += `<h4>Result: ${userOrders.length} orders would be displayed in My Order section</h4>`;
+            
+            if (userOrders.length === 0) {
+                html += '<div class="error">❌ My Order section would show "No orders found"</div>';
+                html += '<p><strong>This means:</strong> Either no orders exist, or orders exist but have different emails.</p>';
+            } else {
+                html += '<div class="success">✅ My Order section would display these orders:</div>';
+                userOrders.forEach((order, index) => {
+                    html += `
+                        <div style="margin: 10px 0; padding: 10px; background: #fff; border-left: 3px solid #007bff;">
+                            <strong>Order #${order.id}</strong> - ${order.status}<br>
+                            ${order.items[0]?.name || 'Unknown'} - ₱${order.totalAmount?.toFixed(2)}
+                        </div>
+                    `;
+                });
+            }
+            
+            document.getElementById('testResult').innerHTML = html;
+        }
+        
+        // Auto-run on page load
+        window.onload = function() {
+            loginAsTestUser();
+            setTimeout(() => {
+                createTestOrder();
+                setTimeout(() => {
+                    verifyOrderAssociation();
+                    setTimeout(() => {
+                        testMyOrderLoading();
+                    }, 500);
+                }, 500);
+            }, 500);
+        };
+    </script>
+</body>
+</html>

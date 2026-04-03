@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SulitBuild PH - Computer Components Store</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>SulitBuild PH</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#home" class="nav-link active">HOME</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#shop" class="nav-link">SERVICE</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#about" class="nav-link">ABOUT US</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#testimonial" class="nav-link">TESTIMONIAL</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#contact" class="nav-link">CONTACT US</a>
+                </li>
+                </ul>
+            <div class="nav-actions">
+                <a href="#" class="nav-link admin-btn" onclick="showAdminModal()">ADMIN</a>
+            </div>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Login Modal -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button-admin">&times;</span>
+            <div class="login-box">
+                <div class="login-header">
+                    <h2>Admin Login</h2>
+                    <p>Access SulitBuild PH Admin Panel</p>
+                </div>
+                <form id="adminLoginForm">
+                    <div class="form-group">
+                        <label for="adminUsername">Admin Username</label>
+                        <input type="text" id="adminUsername" name="username" required placeholder="Enter admin username">
+                    </div>
+                    <div class="form-group">
+                        <label for="adminPassword">Admin Password</label>
+                        <div class="password-input-container">
+                            <input type="password" id="adminPassword" name="password" required placeholder="Enter admin password">
+                            <span class="password-toggle" onclick="togglePassword('adminPassword', this)">
+                                <span class="eye-icon">👁️</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="rememberAdmin">
+                            <span>Remember admin session</span>
+                        </label>
+                    </div>
+                    <button type="submit" class="login-btn">Login to Admin</button>
+                </form>
+                <div class="login-footer">
+                    <p><a href="#" class="back-link" onclick="closeAdminModal()">Back to Main Site</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <div class="login-box">
+                <div class="login-header">
+                    <h2 class="center-text">Welcome Back</h2>
+                    <p class="center-text">Login to your SulitBuild PH account</p>
+                </div>
+                <form id="loginFormModal">
+                    <div class="form-group">
+                        <label for="emailModal">Enter username</label>
+                        <input type="text" id="emailModal" name="email" required placeholder="Enter username">
+                    </div>
+                    <div class="form-group">
+                        <label for="passwordModal">Password</label>
+                        <div class="password-input-container">
+                            <input type="password" id="passwordModal" name="password" required placeholder="Enter your password">
+                            <span class="password-toggle" onclick="togglePassword('passwordModal', this)">
+                                <span class="eye-icon">👁️</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="rememberModal">
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" class="forgot-password">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="login-btn">Login</button>
+                </form>
+                <div class="login-footer">
+                    <p>Don't have an account? <a href="#" class="register-link" onclick="showRegisterModal()">Register here</a></p>
+                    <p>or continue as <a href="#" class="guest-link">Guest</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button-register">&times;</span>
+            <div class="login-box">
+                <div class="login-header">
+                    <h2>Create Account</h2>
+                    <p>Join SulitBuild PH today</p>
+                </div>
+                <form id="registerFormModal">
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName" name="fullName" required placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="emailRegister">Email Address</label>
+                        <input type="email" id="emailRegister" name="email" required placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="usernameRegister">Username</label>
+                        <input type="text" id="usernameRegister" name="username" required placeholder="Enter your desired username">
+                    </div>
+                    <div class="form-group">
+                        <label for="passwordRegister">Password</label>
+                        <div class="password-input-container">
+                            <input type="password" id="passwordRegister" name="password" required placeholder="Create a password (min 6 chars)">
+                            <span class="password-toggle" onclick="togglePassword('passwordRegister', this)">
+                                <span class="eye-icon">👁️</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <div class="password-input-container">
+                            <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Confirm your password">
+                            <span class="password-toggle" onclick="togglePassword('confirmPassword', this)">
+                                <span class="eye-icon">👁️</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="agreeTerms" required>
+                            <span>I agree to the Terms & Conditions</span>
+                        </label>
+                    </div>
+                    <button type="submit" class="login-btn">Create Account</button>
+                </form>
+                <div class="login-footer">
+                    <p>Already have an account? <a href="#" class="login-link" onclick="showLoginModal()">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Dashboard Section -->
+    <section id="dashboard" class="dashboard" style="display: none;">
+        <div class="container">
+            <div class="dashboard-header">
+                <h2>Welcome, <span id="userDisplayName">User</span>!</h2>
+                <p>Your SulitBuild PH Dashboard</p>
+            </div>
+            <div class="dashboard-content">
+                <div class="dashboard-sidebar">
+                    <div class="user-profile">
+                        <div class="profile-avatar">
+                            <div class="avatar-placeholder">👤</div>
+                        </div>
+                        <div class="profile-info">
+                            <h3 id="profileName">User Name</h3>
+                            <p id="profileEmail">user@example.com</p>
+                            <span class="user-badge" id="userType">User</span>
+                        </div>
+                    </div>
+                    <nav class="dashboard-nav">
+                        <ul>
+                            <li><a href="#orders" class="nav-link active">📦 My Orders</a></li>
+                            <li><a href="#profile" class="nav-link">👤 Profile</a></li>
+                            <li><a href="#settings" class="nav-link">⚙️ Settings</a></li>
+                            <li><a href="#" onclick="logout()" class="nav-link logout">🚪 Logout</a></li>
+                        </ul>
+                    </nav>
+                </div>
+                <div class="dashboard-main">
+                    <div class="dashboard-section" id="orders">
+                        <h3>My Orders</h3>
+                        <div class="orders-container">
+                            <div class="no-orders">
+                                <div class="empty-icon">📦</div>
+                                <h4>No orders yet</h4>
+                                <p>You haven't placed any orders yet. Start shopping to see your orders here!</p>
+                                <a href="#shop" class="btn btn-primary">Start Shopping</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-section" id="profile" style="display: none;">
+                        <h3>Profile Information</h3>
+                        <div class="profile-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Full Name</label>
+                                    <input type="text" id="profileFullName" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>Username</label>
+                                    <input type="text" id="profileUsername" readonly>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input type="email" id="profileEmailInput" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Member Since</label>
+                                <input type="text" id="memberSince" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-section" id="settings" style="display: none;">
+                        <h3>Account Settings</h3>
+                        <div class="settings-container">
+                            <div class="setting-item">
+                                <h4>Notifications</h4>
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <h4>Email Updates</h4>
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <h4>Two-Factor Authentication</h4>
+                                <label class="switch">
+                                    <input type="checkbox">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Home Section -->
+    <section id="home" class="hero">
+        <!-- Video Background -->
+        <div class="video-background">
+            <video autoplay muted loop playsinline>
+                <source src="s (20).mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1>Welcome to SulitBuild PH</h1>
+                <h2>Your Premium Computer Components Store</h2>
+                <p>Discover high-quality computer hardware components for all your tech needs. From processors to peripherals, we've got you covered with the best products at competitive prices.</p>
+                <div class="hero-buttons">
+                    <a href="#shop" class="btn btn-primary" onclick="checkLoginAndRedirect(event)">Shop Now</a>
+                    <a href="#" class="btn btn-secondary" onclick="showLoginModal()">Login</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="sb6.png" alt="SulitBuild PH Hero Character">
+            </div>
+        </div>
+    </section>
+
+    <!-- Shop Section -->
+    <section id="shop" class="shop">
+        <!-- Image Background -->
+        <div class="shop-image-background">
+            <img src="carlolo.png" alt="Service Background">
+        </div>
+        <div class="shop-overlay"></div>
+        <div class="container">
+            <h2 class="section-title">Our Services</h2>
+            <div class="services-container">
+                <div class="services-content">
+                    <div class="services-description">
+                        <h3>What we offer</h3>
+                        <p>At SulitBuild PH, we offer comprehensive computer services tailored to meet your specific needs. Whether you're a gaming enthusiast, professional, or casual user, our expert team is ready to provide top-notch solutions with quality components and exceptional service.</p>
+                        <p>From custom builds to repairs and upgrades, we ensure your PC performs at its best with our trusted expertise and reliable support.</p>
+                    </div>
+                </div>
+                <div class="services-gallery">
+                    <div class="gallery-scroll">
+                        <img src="pg1.png" alt="PC Building" class="gallery-image">
+                        <img src="pg2.png" alt="PC Components" class="gallery-image">
+                        <img src="pg3.png" alt="Gaming PC" class="gallery-image">
+                        <img src="pg4.jpg" alt="PC Setup" class="gallery-image">
+                        <img src="pg5.jpg" alt="Computer Parts" class="gallery-image">
+                        <img src="pg6.jpg" alt="PC Hardware" class="gallery-image">
+                        <img src="pg4" alt="SulitBuild Logo" class="gallery-image">
+                        <img src="sulit2.png" alt="SulitBuild Brand" class="gallery-image">
+                        <img src="sulit3.png" alt="SulitBuild Store" class="gallery-image">
+                    </div>
+                    <div class="carousel-navigation">
+                        <button class="nav-button prev">‹</button>
+                        <button class="nav-button next">›</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <!-- About Us Section -->
+    <section id="about" class="about">
+        <!-- Image Background -->
+        <div class="about-image-background">
+            <img src="carlo1.png" alt="About Background">
+        </div>
+        <div class="about-overlay"></div>
+        <div class="container">
+            <h2 class="section-title">About SulitBuild PH</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>Your Trusted Hardware Partner Since 2020</h3>
+                    <p>SulitBuild PH is your premier destination for high-quality computer hardware components in the Philippines. Founded with a passion for technology and commitment to excellence, we specialize in providing the latest and most reliable hardware for gaming, professional work, and everyday computing needs.</p>
+                    <p>Our mission is to make premium hardware accessible to everyone, ensuring that you get the best performance for your budget. We carefully curate our product selection to include only the most trusted brands and latest technologies.</p>
+                    
+                                        
+                    <div class="about-stats">
+                        <div class="stat">
+                            <h4>5000+</h4>
+                            <p>Happy Customers</p>
+                        </div>
+                        <div class="stat">
+                            <h4>200+</h4>
+                            <p>Products Available</p>
+                        </div>
+                        <div class="stat">
+                            <h4>24/7</h4>
+                            <p>Customer Support</p>
+                        </div>
+                        <div class="stat">
+                            <h4>4.9★</h4>
+                            <p>Average Rating</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-image">
+                    <img src="carlo1.jpg" alt="SulitBuild PH Team" class="about-logo-circle">
+                </div>
+            </div>
+    </section>
+
+    <!-- Testimonial Section -->
+    <section id="testimonial" class="testimonial">
+        <!-- Image Background -->
+        <div class="testimonial-image-background">
+            <img src="tes.png" alt="Testimonial Background">
+        </div>
+        <div class="testimonial-overlay"></div>
+        <div class="container">
+            <h2 class="section-title">Customer Testimonials</h2>
+            <div class="testimonial-intro">
+                <p>Don't just take our word for it. Here's what our satisfied customers have to say about their experience with SulitBuild PH.</p>
+            </div>
+            <div class="testimonial-grid">
+                <div class="testimonial-card">
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <p>"Excellent service and fast delivery! The graphics card I ordered was exactly as described and works perfectly. Highly recommend SulitBuild PH for all your hardware needs."</p>
+                    <div class="customer-info">
+                        <h4>John Martinez</h4>
+                        <p>Gaming Enthusiast</p>
+                        <span class="verified">✓ Verified Purchase</span>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <p>"Great prices and authentic products. I've been a regular customer for 6 months now and never had any issues. Their customer support is also very responsive."</p>
+                    <div class="customer-info">
+                        <h4>Sarah Reyes</h4>
+                        <p>Content Creator</p>
+                        <span class="verified">✓ Verified Purchase</span>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <p>"SulitBuild PH helped me build my dream PC within budget. Their team provided excellent recommendations and the products arrived well-packaged and on time."</p>
+                    <div class="customer-info">
+                        <h4>Miguel Santos</h4>
+                        <p>PC Builder</p>
+                        <span class="verified">✓ Verified Purchase</span>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <p>"The customer service is exceptional! They helped me choose the right components for my workstation and even provided installation tips. Will definitely order again!"</p>
+                    <div class="customer-info">
+                        <h4>Anna Chen</h4>
+                        <p>Graphic Designer</p>
+                        <span class="verified">✓ Verified Purchase</span>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <p>"Best prices in the market! I compared multiple stores and SulitBuild PH offered the most competitive prices without compromising on quality."</p>
+                    <div class="customer-info">
+                        <h4>Roberto Diaz</h4>
+                        <p>IT Professional</p>
+                        <span class="verified">✓ Verified Purchase</span>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <p>"Fast shipping and great packaging! My motherboard arrived in perfect condition. The team even followed up to ensure everything was working properly."</p>
+                    <div class="customer-info">
+                        <h4>Lisa Wong</h4>
+                        <p>Student Developer</p>
+                        <span class="verified">✓ Verified Purchase</span>
+                    </div>
+                </div>
+            </div>
+            
+                    </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <!-- Image Background -->
+        <div class="contact-image-background">
+            <img src="contact pic.png" alt="Contact Background">
+        </div>
+        <div class="contact-overlay"></div>
+        <div class="container">
+            <h2 class="section-title">Contact Us</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3>Get in Touch</h3>
+                    <div class="contact-item">
+                        <div class="contact-icon">📍</div>
+                        <div class="contact-details">
+                            <h4>Address</h4>
+                            <p>123 Tech Street, Cyber City, Philippines</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📞</div>
+                        <div class="contact-details">
+                            <h4>Phone</h4>
+                            <p>+63 912 345 6789</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📧</div>
+                        <div class="contact-details">
+                            <h4>Email</h4>
+                            <p>info@sulitbuild.ph</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <form>
+                        <div class="form-group">
+                            <input type="text" placeholder="Your Name" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" placeholder="Your Email" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" placeholder="Subject" required>
+                        </div>
+                        <div class="form-group">
+                            <textarea placeholder="Your Message" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h3>SulitBuild PH</h3>
+                    <p>Your trusted hardware components store</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#shop">Shop</a></li>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-social">
+                    <h4>Follow Us</h4>
+                    <div class="social-icons">
+                        <a href="#">📘</a>
+                        <a href="#">📷</a>
+                        <a href="#">🐦</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 SulitBuild PH. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

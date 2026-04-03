@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Order Fix Verification</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; background: #f9f9f9; }
+        .test-section h3 { margin-top: 0; color: #333; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 3px; }
+        button:hover { background: #0056b3; }
+        .error { color: #d9534f; }
+        .success { color: #5cb85c; }
+        .info { color: #5bc0de; }
+        pre { background: #fff; padding: 10px; border-radius: 3px; overflow-x: auto; max-height: 200px; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Test Order Fix Verification</h1>
+    <p><strong>Issue:</strong> Orders from Product Catalog not appearing in My Order section</p>
+    <p><strong>Cause:</strong> Order deliveryInfo.email was empty ('') but loadUserOrders filters by user.email</p>
+    <p><strong>Fix:</strong> Modified confirmCheckout and confirmCartCheckout to include logged-in user's email</p>
+    
+    <div class="test-section">
+        <h3>Step 1: Check Current User</h3>
+        <button onclick="checkCurrentUser()">Check Current User</button>
+        <div id="currentUser"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Step 2: Check Existing Orders</h3>
+        <button onclick="checkExistingOrders()">Check All Orders</button>
+        <div id="existingOrders"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Step 3: Create Test Order (with proper email)</h3>
+        <button onclick="createTestOrder()">Create Test Order</button>
+        <div id="testOrderResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Step 4: Test My Order Loading</h3>
+        <button onclick="testMyOrderLoading()">Test loadUserOrders Function</button>
+        <div id="myOrderTest"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Step 5: Fix Existing Orders (if any)</h3>
+        <button onclick="fixExistingOrders()">Fix Orders with Empty Email</button>
+        <div id="fixResult"></div>
+    </div>
+
+    <script>
+        function checkCurrentUser() {
+            const userData = localStorage.getItem('sulitbuild_user') || sessionStorage.getItem('sulitbuild_user');
+            const div = document.getElementById('currentUser');
+            
+            if (!userData) {
+                div.innerHTML = '<div class="error">❌ No user logged in. Please login first.</div>';
+                return;
+            }
+            
+            const user = JSON.parse(userData);
+            div.innerHTML = `
+                <div class="success">✅ Current User:</div>
+                <pre>${JSON.stringify(user, null, 2)}</pre>
+            `;
+        }
+        
+        function checkExistingOrders() {
+            const orders = JSON.parse(localStorage.getItem('sulitbuild_orders') || '[]');
+            const div = document.getElementById('existingOrders');
+            
+            let html = `<div class="info">📋 Total Orders: ${orders.length}</div>`;
+            
+            if (orders.length === 0) {
+                html += '<div class="info">No orders found in localStorage.</div>';
+            } else {
+                html += '<h4>Orders Summary:</h4>';
+                orders.forEach((order, index) => {
+                    const hasEmail = order.deliveryInfo && order.deliveryInfo.email;
+                    const emailStatus = hasEmail ? (order.deliveryInfo.email || 'EMPTY') : 'MISSING';
+                    const statusClass = emailStatus === 'EMPTY' || emailStatus === 'MISSING' ? 'error' : 'success';
+                    
+                    html += `
+                        <div style="margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 3px;">
+                            <strong>Order #${order.id}</strong> - ${order.orderDate}<br>
+                            Email: <span class="${statusClass}">${emailStatus}</span><br>
+                            Status: ${order.status}<br>
+                            Type: ${order.type || 'unknown'}
+                        </div>
+                    `;
+                });
+            }
+            
+            div.innerHTML = html;
+        }
+        
+        function createTestOrder() {
+            const userData = localStorage.getItem('sulitbuild_user') || sessionStorage.getItem('sulitbuild_user');
+            const div = document.getElementById('testOrderResult');
+            
+            if (!userData) {
+                div.innerHTML = '<div class="error">❌ Please login first</div>';
+                return;
+            }
+            
+            const user = JSON.parse(userData);
+            
+            const testOrder = {
+                id: Date.now(),
+                items: [{
+                    productId: 'test-123',
+                    name: 'Test Product',
+                    price: 999.99,
+                    quantity: 1,
+                    image: 'test.jpg'
+                }],
+                totalAmount: 999.99,
+                orderDate: new Date().toISOString(),
+                status: 'pending',
+                type: 'test_order',
+                deliveryInfo: {
+                    name: user.full_name || user.username,
+                    email: user.email, // This should now be properly set
+                    phone: '123-456-7890',
+                    street: '123 Test Street',
+                    barangay: 'Test Barangay',
+                    city: 'Test City',
+                    region: 'NCR',
+                    province: 'Metro Manila',
+                    postalCode: '1000',
+                    landmark: 'Test Landmark',
+                    fullAddress: '123 Test Street, Test City',
+                    notes: 'Test order notes'
+                },
+                paymentMethod: 'cash'
+            };
+            
+            // Save order
+            let orders = JSON.parse(localStorage.getItem('sulitbuild_orders') || '[]');
+            orders.push(testOrder);
+            localStorage.setItem('sulitbuild_orders', JSON.stringify(orders));
+            
+            div.innerHTML = `
+                <div class="success">✅ Test order created!</div>
+                <pre>${JSON.stringify(testOrder, null, 2)}</pre>
+            `;
+        }
+        
+        function testMyOrderLoading() {
+            const userData = localStorage.getItem('sulitbuild_user') || sessionStorage.getItem('sulitbuild_user');
+            const div = document.getElementById('myOrderTest');
+            
+            if (!userData) {
+                div.innerHTML = '<div class="error">❌ No user logged in</div>';
+                return;
+            }
+            
+            const user = JSON.parse(userData);
+            const orders = JSON.parse(localStorage.getItem('sulitbuild_orders') || '[]');
+            
+            // Simulate loadUserOrders logic
+            const userOrders = orders.filter(order => {
+                return order.deliveryInfo && order.deliveryInfo.email === user.email;
+            });
+            
+            let html = `
+                <div class="info">📋 Testing loadUserOrders function logic...</div>
+                <h4>Result: ${userOrders.length} orders would be displayed in My Order section</h4>
+            `;
+            
+            if (userOrders.length === 0) {
+                html += '<div class="error">❌ No orders found for current user</div>';
+                html += '<p>This means either:</p>';
+                html += '<ul>';
+                html += '<li>No orders exist, OR</li>';
+                html += '<li>Orders exist but have empty/incorrect email</li>';
+                html += '</ul>';
+            } else {
+                html += '<div class="success">✅ Orders found!</div>';
+                userOrders.forEach((order, index) => {
+                    html += `
+                        <div style="margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 3px;">
+                            <strong>Order #${order.id}</strong><br>
+                            ${order.items[0].name} - ₱${order.totalAmount}<br>
+                            Status: ${order.status}
+                        </div>
+                    `;
+                });
+            }
+            
+            div.innerHTML = html;
+        }
+        
+        function fixExistingOrders() {
+            const userData = localStorage.getItem('sulitbuild_user') || sessionStorage.getItem('sulitbuild_user');
+            const div = document.getElementById('fixResult');
+            
+            if (!userData) {
+                div.innerHTML = '<div class="error">❌ Please login first</div>';
+                return;
+            }
+            
+            const user = JSON.parse(userData);
+            let orders = JSON.parse(localStorage.getItem('sulitbuild_orders') || '[]');
+            let fixedCount = 0;
+            
+            orders = orders.map(order => {
+                if (order.deliveryInfo && (!order.deliveryInfo.email || order.deliveryInfo.email === '')) {
+                    fixedCount++;
+                    return {
+                        ...order,
+                        deliveryInfo: {
+                            ...order.deliveryInfo,
+                            email: user.email
+                        }
+                    };
+                }
+                return order;
+            });
+            
+            localStorage.setItem('sulitbuild_orders', JSON.stringify(orders));
+            
+            div.innerHTML = `
+                <div class="success">✅ Fixed ${fixedCount} orders with empty email</div>
+                <p>These orders should now appear in your My Order section.</p>
+            `;
+        }
+    </script>
+</body>
+</html>

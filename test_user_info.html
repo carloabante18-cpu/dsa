@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test User Info</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+    <h1>User Information Test</h1>
+    
+    <div class="test-section">
+        <h2>Current User Data in Storage:</h2>
+        <div id="storageInfo"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Profile Elements Test:</h2>
+        <div class="user-profile">
+            <div class="profile-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="profile-info">
+                <h3 id="userName">User Name</h3>
+                <p id="userEmail">user@example.com</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Settings Form Test:</h2>
+        <form>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="fullName" readonly>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" readonly>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Check storage
+        const userData = localStorage.getItem('sulitbuild_user') || sessionStorage.getItem('sulitbuild_user');
+        const adminData = localStorage.getItem('sulitbuild_admin');
+        
+        let storageHTML = '<p>No user data found</p>';
+        
+        if (adminData) {
+            const admin = JSON.parse(adminData);
+            storageHTML = `
+                <h3>Admin Data:</h3>
+                <pre>${JSON.stringify(admin, null, 2)}</pre>
+            `;
+        } else if (userData) {
+            const user = JSON.parse(userData);
+            storageHTML = `
+                <h3>User Data:</h3>
+                <pre>${JSON.stringify(user, null, 2)}</pre>
+            `;
+        }
+        
+        document.getElementById('storageInfo').innerHTML = storageHTML;
+        
+        // Test update functions
+        function updateUserInfo(user) {
+            const userName = document.getElementById('userName');
+            const userEmail = document.getElementById('userEmail');
+            const fullName = document.getElementById('fullName');
+            const email = document.getElementById('email');
+            
+            if (userName) userName.textContent = user.full_name || user.username;
+            if (userEmail) userEmail.textContent = user.email;
+            if (fullName) fullName.value = user.full_name || '';
+            if (email) email.value = user.email || '';
+        }
+        
+        function updateUserInfoForAdmin(admin) {
+            const userName = document.getElementById('userName');
+            const userEmail = document.getElementById('userEmail');
+            const fullName = document.getElementById('fullName');
+            const email = document.getElementById('email');
+            
+            if (userName) userName.textContent = `Admin ${admin.username}`;
+            if (userEmail) userEmail.textContent = 'admin@sulitbuild.com';
+            if (fullName) fullName.value = `Admin ${admin.username}`;
+            if (email) email.value = 'admin@sulitbuild.com';
+        }
+        
+        // Apply user info if available
+        if (adminData) {
+            const admin = JSON.parse(adminData);
+            if (admin.isAdmin && admin.username === 'carlo') {
+                updateUserInfoForAdmin(admin);
+            }
+        } else if (userData) {
+            const user = JSON.parse(userData);
+            updateUserInfo(user);
+        }
+    </script>
+</body>
+</html>

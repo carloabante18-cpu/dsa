@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test My Order Functionality</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        .result { margin-top: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Test My Order Functionality</h1>
+    
+    <div class="test-section">
+        <h3>Step 1: Create Test User</h3>
+        <button onclick="createTestUser()">Create Test User</button>
+        <div id="userResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Step 2: Create Test Orders</h3>
+        <button onclick="createTestOrders()">Create Test Orders</button>
+        <div id="orderResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Step 3: Test Order Loading</h3>
+        <button onclick="testLoadUserOrders()">Test Load User Orders</button>
+        <div id="loadResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Step 4: View All Data</h3>
+        <button onclick="viewAllData()">View All localStorage Data</button>
+        <div id="dataResult" class="result"></div>
+    </div>
+
+    <script>
+        function createTestUser() {
+            const testUser = {
+                username: 'testuser',
+                email: 'test@example.com',
+                full_name: 'Test User',
+                user_type: 'user',
+                loginTime: new Date().toISOString()
+            };
+            
+            localStorage.setItem('sulitbuild_user', JSON.stringify(testUser));
+            document.getElementById('userResult').innerHTML = '✅ Test user created: ' + JSON.stringify(testUser, null, 2);
+        }
+        
+        function createTestOrders() {
+            const orders = [
+                {
+                    id: 1001,
+                    items: [
+                        {
+                            productId: 1,
+                            name: 'Arduino Uno R3',
+                            price: 1299.99,
+                            quantity: 2,
+                            image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=80&h=80&fit=crop'
+                        }
+                    ],
+                    totalAmount: 2649.98,
+                    orderDate: new Date(Date.now() - 86400000).toISOString(), // Yesterday
+                    status: 'delivered',
+                    type: 'cart_purchase',
+                    deliveryInfo: {
+                        name: 'Test User',
+                        email: 'test@example.com',
+                        phone: '09123456789',
+                        street: '123 Test Street',
+                        barangay: 'Test Barangay',
+                        city: 'Test City',
+                        region: 'MIMAROPA',
+                        province: 'Occidental Mindoro',
+                        postalCode: '5100',
+                        fullAddress: '123 Test Street, MIMAROPA, Occidental Mindoro, Test City, Test Barangay, 5100'
+                    },
+                    paymentMethod: 'cod'
+                },
+                {
+                    id: 1002,
+                    items: [
+                        {
+                            productId: 2,
+                            name: 'Raspberry Pi 4',
+                            price: 2499.99,
+                            quantity: 1,
+                            image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=80&h=80&fit=crop'
+                        }
+                    ],
+                    totalAmount: 2849.99,
+                    orderDate: new Date(Date.now() - 172800000).toISOString(), // 2 days ago
+                    status: 'shipped',
+                    type: 'cart_purchase',
+                    deliveryInfo: {
+                        name: 'Test User',
+                        email: 'test@example.com',
+                        phone: '09123456789',
+                        street: '456 Test Avenue',
+                        barangay: 'Sample Barangay',
+                        city: 'Sample City',
+                        region: 'MIMAROPA',
+                        province: 'Oriental Mindoro',
+                        postalCode: '5200',
+                        fullAddress: '456 Test Avenue, MIMAROPA, Oriental Mindoro, Sample City, Sample Barangay, 5200'
+                    },
+                    paymentMethod: 'gcash'
+                },
+                {
+                    id: 1003,
+                    items: [
+                        {
+                            productId: 3,
+                            name: 'ESP32 Development Board',
+                            price: 599.99,
+                            quantity: 3,
+                            image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=80&h=80&fit=crop'
+                        }
+                    ],
+                    totalAmount: 1899.96,
+                    orderDate: new Date().toISOString(), // Today
+                    status: 'processing',
+                    type: 'direct_purchase',
+                    deliveryInfo: {
+                        name: 'Test User',
+                        email: 'test@example.com',
+                        phone: '09123456789',
+                        street: '789 Test Boulevard',
+                        barangay: 'New Barangay',
+                        city: 'New City',
+                        region: 'MIMAROPA',
+                        province: 'Marinduque',
+                        postalCode: '4900',
+                        fullAddress: '789 Test Boulevard, MIMAROPA, Marinduque, New City, New Barangay, 4900'
+                    },
+                    paymentMethod: 'cod'
+                }
+            ];
+            
+            const existingOrders = JSON.parse(localStorage.getItem('sulitbuild_orders') || '[]');
+            const allOrders = [...existingOrders, ...orders];
+            localStorage.setItem('sulitbuild_orders', JSON.stringify(allOrders));
+            
+            document.getElementById('orderResult').innerHTML = '✅ Created ' + orders.length + ' test orders. Total orders: ' + allOrders.length;
+        }
+        
+        function testLoadUserOrders() {
+            // Simulate the loadUserOrders function
+            const userData = localStorage.getItem('sulitbuild_user');
+            if (!userData) {
+                document.getElementById('loadResult').innerHTML = '❌ No user found. Please create test user first.';
+                return;
+            }
+
+            const user = JSON.parse(userData);
+            const orders = JSON.parse(localStorage.getItem('sulitbuild_orders') || '[]');
+            
+            // Filter orders for current user
+            const userOrders = orders.filter(order => {
+                return order.deliveryInfo && order.deliveryInfo.email === user.email;
+            });
+
+            document.getElementById('loadResult').innerHTML = 
+                '✅ Found ' + userOrders.length + ' orders for user ' + user.email + '<br><br>' +
+                '<strong>Orders:</strong><br>' + 
+                userOrders.map(order => 
+                    `Order #${order.id} - ${order.status} - ₱${order.totalAmount.toFixed(2)} - ${new Date(order.orderDate).toLocaleDateString()}`
+                ).join('<br>');
+        }
+        
+        function viewAllData() {
+            const data = {
+                user: JSON.parse(localStorage.getItem('sulitbuild_user') || null),
+                orders: JSON.parse(localStorage.getItem('sulitbuild_orders') || '[]'),
+                products: JSON.parse(localStorage.getItem('sulitbuild_products') || '[]')
+            };
+            
+            document.getElementById('dataResult').innerHTML = 
+                '<strong>User:</strong><br>' + JSON.stringify(data.user, null, 2) + '<br><br>' +
+                '<strong>Orders (' + data.orders.length + '):</strong><br>' + JSON.stringify(data.orders, null, 2);
+        }
+    </script>
+</body>
+</html>

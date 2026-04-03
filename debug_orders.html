@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Orders</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .debug-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; background: #f9f9f9; }
+        .debug-section h3 { margin-top: 0; color: #333; }
+        pre { background: #fff; padding: 10px; border-radius: 3px; overflow-x: auto; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 3px; }
+        button:hover { background: #0056b3; }
+        .error { color: #d9534f; }
+        .success { color: #5cb85c; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Debug Orders Issue</h1>
+    
+    <div class="debug-section">
+        <h3>Current User Session</h3>
+        <button onclick="checkCurrentUser()">Check Current User</button>
+        <div id="currentUser"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>All Orders in localStorage</h3>
+        <button onclick="checkAllOrders()">Check All Orders</button>
+        <div id="allOrders"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>User Orders (Filtered by Email)</h3>
+        <button onclick="checkUserOrders()">Check User Orders</button>
+        <div id="userOrders"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>Create Test Order</h3>
+        <button onclick="createTestOrder()">Create Test Order for Current User</button>
+        <div id="testOrderResult"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>Clear All Data</h3>
+        <button onclick="clearAllData()" style="background: #d9534f;">Clear All Order Data</button>
+        <div id="clearResult"></div>
+    </div>
+
+    <script>
+        function checkCurrentUser() {
+            const userData = localStorage.getItem('sulitbuild_user') || sessionStorage.getItem('sulitbuild_user');
+            const adminData = localStorage.getItem('sulitbuild_admin');
+            
+            let html = '<h4>User Session Data:</h4>';
+            if (userData) {
+                const user = JSON.parse(userData);
+                html += `<div class="success">✅ User logged in: ${user.email}</div>`;
+                html += `<pre>${JSON.stringify(user, null, 2)}</pre>`;
+            } else {
+                html += `<div class="error">❌ No user logged in</div>`;
+            }
+            
+            if (adminData) {
+                const admin = JSON.parse(adminData);
+                html += `<h4>Admin Session Data:</h4>`;
+                html += `<div class="success">✅ Admin logged in: ${admin.username}</div>`;
+                html += `<pre>${JSON.stringify(admin, null, 2)}</pre>`;
+            } else {
+                html += `<h4>Admin Session Data:</h4>`;
+                html += `<div class="error">❌ No admin logged in</div>`;
+            }
+            
+            document.getElementById('currentUser').innerHTML = html;
+        }
+        
+        function checkAllOrders() {
+            const orders = JSON.parse(localStorage.getItem('sulitbuild_orders') || '[]');
+            
+            let html = `<h4>Total Orders: ${orders.length}</h4>`;
+            
+            if (orders.length === 0) {
+                html += '<div class="error">❌ No orders found in localStorage</div>';
+            } else {
+                html += '<div class="success">✅ Orders found:</div>';
+                orders.forEach((order, index) => {
+                    html += `
+                        <div style="margin: 10px 0; padding: 10px; background: #fff; border-left: 3px solid #007bff;">
+                            <strong>Order #${order.id}</strong><br>
+                            Email: ${order.deliveryInfo?.email || 'No email'}<br>
+                            Status: ${order.status || 'No status'}<br>
+                            Total: ₱${order.totalAmount?.toFixed(2) || '0.00'}<br>
+                            Date: ${order.orderDate ? new Date(order.orderDate).toLocaleString() : 'No date'}<br>
+                            Items: ${order.items?.length || 0}
+                        </div>
+                    `;
+                });
+            }
+            
+            document.getElementById('allOrders').innerHTML = html;
+        }
+        
+        function checkUserOrders() {
+            const userData = localStorage.getItem('sulitbuild_user') || sessionStorage.getItem('sulitbuild_user');
+            
+            if (!userData) {
+                document.getElementById('userOrders').innerHTML = '<div class="error">❌ No user logged in - cannot filter orders</div>';
+                return;
+            }
+            
+            const user = JSON.parse(userData);
+            const orders = JSON.parse(localStorage.getItem('sulitbuild_orders') || '[]');
+            
+            // Filter orders for current user (same logic as loadUserOrders)
+            const userOrders = orders.filter(order => {
+                return order.deliveryInfo && order.deliveryInfo.email === user.email;
+            });
+            
+            let html = `<h4>Orders for ${user.email}: ${userOrders.length}</h4>`;
+            
+            if (userOrders.length === 0) {
+                html += '<div class="error">❌ No orders found for this user</div>';
+                html += '<p>This could mean:</p>';
+                html += '<ul>';
+                html += '<li>No orders exist in localStorage</li>';
+                html += '<li>Orders exist but have different email addresses</li>';
+                html += '<li>Orders are missing deliveryInfo.email field</li>';
+                html += '</ul>';
+            } else {
+                html += '<div class="success">✅ User orders found:</div>';
+                userOrders.forEach((order, index) => {
+                    html += `
+                        <div style="margin: 10px 0; padding: 10px; background: #fff; border-left: 3px solid #28a745;">
+                            <strong>Order #${order.id}</strong><br>
+                            Status: ${order.status || 'No status'}<br>
+                            Total: ₱${order.totalAmount?.toFixed(2) || '0.00'}<br>
+                            Date: ${order.orderDate ? new Date(order.orderDate).toLocaleString() : 'No date'}
+                        </div>
+                    `;
+                });
+            }
+            
+            document.getElementById('userOrders').innerHTML = html;
+        }
+        
+        function createTestOrder() {
+            const userData = localStorage.getItem('sulitbuild_user') || sessionStorage.getItem('sulitbuild_user');
+            
+            if (!userData) {
+                document.getElementById('testOrderResult').innerHTML = '<div class="error">❌ Please login first</div>';
+                return;
+            }
+            
+            const user = JSON.parse(userData);
+            
+            const testOrder = {
+                id: Date.now(),
+                items: [
+                    {
+                        productId: 999,
+                        name: 'Debug Test Product',
+                        price: 999.99,
+                        quantity: 1,
+                        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=80&h=80&fit=crop'
+                    }
+                ],
+                totalAmount: 1049.99,
+                orderDate: new Date().toISOString(),
+                status: 'processing',
+                type: 'debug_test',
+                deliveryInfo: {
+                    name: user.full_name || user.username,
+                    email: user.email,
+                    phone: '09123456789',
+                    street: 'Debug Street',
+                    barangay: 'Debug Barangay',
+                    city: 'Debug City',
+                    region: 'MIMAROPA',
+                    province: 'Occidental Mindoro',
+                    postalCode: '5100',
+                    fullAddress: 'Debug Street, MIMAROPA, Occidental Mindoro, Debug City, Debug Barangay, 5100'
+                },
+                paymentMethod: 'cod'
+            };
+            
+            // Save to localStorage
+            const orders = JSON.parse(localStorage.getItem('sulitbuild_orders') || '[]');
+            orders.push(testOrder);
+            localStorage.setItem('sulitbuild_orders', JSON.stringify(orders));
+            
+            document.getElementById('testOrderResult').innerHTML = 
+                `<div class="success">✅ Test order created for ${user.email}<br>Order ID: ${testOrder.id}</div>`;
+            
+            // Refresh user orders
+            checkUserOrders();
+        }
+        
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all order data? This cannot be undone.')) {
+                localStorage.removeItem('sulitbuild_orders');
+                document.getElementById('clearResult').innerHTML = '<div class="success">✅ All order data cleared</div>';
+                
+                // Refresh displays
+                checkAllOrders();
+                checkUserOrders();
+            }
+        }
+        
+        // Auto-check on page load
+        window.onload = function() {
+            checkCurrentUser();
+            checkAllOrders();
+            checkUserOrders();
+        };
+    </script>
+</body>
+</html>
